@@ -6,6 +6,7 @@ Table SQL::command(string s){
     //parser s
     p.set_string(s);
 
+    return Table();
     //I get parse tree
     //
 }
