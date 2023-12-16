@@ -10,3 +10,7 @@ Table SQL::command(string s){
     //I get parse tree
     //
 }
+
+vectorlong SQL::select_recnos(){
+    
+}

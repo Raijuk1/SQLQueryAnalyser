@@ -10,6 +10,7 @@ class SQL
         SQL();
 
         Table command(string s);
+        vectorlong select_recnos();
     private:
         //table
         // Table t;
