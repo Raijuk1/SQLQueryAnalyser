@@ -23,6 +23,8 @@ int Operator::prec(){
     }
     else if(_op == "^"){
         _prec = 3;
+    }else{
+        _prec = -1;
     }
     return _prec;
 }

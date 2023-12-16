@@ -4,7 +4,7 @@ SQL::SQL(){}
 
 Table SQL::command(string s){
     //parser s
-    p.set_string(s);
+    _parser.set_string(s);
 
     return Table();
     //I get parse tree

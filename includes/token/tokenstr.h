@@ -14,6 +14,7 @@ public:
     TokenStr(string token);
     TOKEN_TYPES type_of(){return TOKENSTR;}
     void print(ostream& outs=cout) const;
+    string get_token(){return tok;}
     friend ostream& operator<<(ostream& outs, const TokenStr& tk_string){
         tk_string.print();
         return outs;

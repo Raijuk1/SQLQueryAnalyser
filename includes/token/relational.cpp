@@ -57,8 +57,10 @@ ResultSet* Relational::evaluate(vector<MMap<string,long>>& table,map_sl fields,s
         // cout << " we are in <= operator evalute " << endl;
         mmap_sl::Iterator it = table[field_index].lower_bound(k);
         mmap_sl::Iterator begin = table[field_index].begin();
-        while((*begin).key < (*it).key){
+        while((*begin).key <= (*it).key){
             int size = (*begin).value_list.size();
+            // cout << "begin " << (*begin) << endl;
+            // cout << "lower bound "
             for(int i = 0; i < size; i++){
                 recnos.push_back((*begin).value_list[i]);
             }

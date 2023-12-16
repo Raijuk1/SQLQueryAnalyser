@@ -1,5 +1,5 @@
-#ifndef STACK_H
-#define STACK_H
+#ifndef MYSTACK_H
+#define MYSTACK_H
 #include "../linked_list_functions/linkedlistfunctionsTemplated.h"
 
 template <typename ITEM_TYPE>
@@ -62,6 +62,7 @@ public:
         _insert_head(_top,item);
     }
     ITEM_TYPE pop(){
+        assert(_top != nullptr && "ASSERT IN STACK POP CANNOT POP @ NULL");
         _size--;
         ITEM_TYPE item = _delete_node(_top,_top);
         return item;
@@ -72,11 +73,11 @@ public:
         return outs;
     }
     Iterator begin() const{ return Iterator(_top); }                   //Iterator to the head node
-    Iterator end() const{ return Iterator(); }                     //Iterator to NULL
+    Iterator end() const{ return Iterator(NULL); }                     //Iterator to NULL
     int size() const { return _size; }
 
 private:
     node<ITEM_TYPE>* _top;
     int _size;
 };
-#endif /* STACK_H */
+#endif /* MYSTACK_H */

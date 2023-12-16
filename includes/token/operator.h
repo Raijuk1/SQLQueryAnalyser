@@ -13,6 +13,7 @@ public:
     virtual int prec();
     TOKEN_TYPES TypeOf(){return OPERATOR;}
     string getOp();
+    string get_token(){return _op;}
     // virtual double evaluate(double num1, double num2);
     // virtual vectorstr evaluate(string tok1, string tok2);
     void print(ostream& outs=cout) const;

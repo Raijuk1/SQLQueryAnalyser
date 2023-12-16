@@ -17,6 +17,7 @@ public:
     RPN(Queue<Token*> post);
     const ResultSet operator()();
     const ResultSet operator()(double variable);
+    const ResultSet operator()(vector<mmap_sl>& v,map_sl& fields);
     void print(ostream& outs,RPN printthis) const ;
     //double rpn();
     void set_input(Queue<Token*> post);

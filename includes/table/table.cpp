@@ -106,12 +106,110 @@ void Table::insert_into(vectorstr values) {
 
 Table Table::select(vectorstr fields, string field, string op, string value)
 {
-    int field_index = field_order.get(field);
-    vectorstr r;
-    r.push_back(field);
-    r.push_back(op);
-    r.push_back(value);
-    return select(fields,r);
+    // vectorstr r;
+    // r.push_back(field);
+    // r.push_back(op);
+    // r.push_back(value);
+    // return select(fields,r);
+    recnos.clear();
+    vectorlong rec;
+    int field_index = field_order[field];
+    cout << "field_index" << endl;
+    if(op == "<"){
+        // cout << " we are in < operator evalute " << endl;
+        // cout << "field index = " << field_index << endl;
+        mmap_sl::Iterator it = _indicies[field_index].lower_bound(value);
+        mmap_sl::Iterator begin = _indicies[field_index].begin();
+        // cout << "it before the loop " << *it << endl;
+        // cout << "begin before loop " << *begin << endl;
+        // cout << "table at that field" << table[field_index] << endl;
+        while((*begin).key<(*it).key){
+            // cout << " " <<  *begin << endl;
+            int size = (*begin).value_list.size();
+            for(int i = 0; i < size; i++){
+                // cout << "size = " << size << endl;
+                // cout << "inserting " << (*begin).value_list[i] << endl;
+                rec.push_back((*begin).value_list[i]);
+            }
+            begin++;
+        }
+    
+    }else if(op == ">"){
+        // cout << " we are in > operator evalute " << endl;
+        // cout << "field index = " << field_index << endl;
+        // cout << "key " << k << endl;
+        mmap_sl::Iterator it = _indicies[field_index].upper_bound(value);
+        mmap_sl::Iterator end = _indicies[field_index].end();
+        // cout << "it before the loop " << *it << endl;
+        // cout << "table at that field" << table[field_index] << endl;
+        while(it.exists()){
+            // cout << "it = " << *it << endl;
+            int size = (*it).value_list.size();
+
+            for(int i = 0; i < size; i++){
+                // cout << "size: " << size << endl;
+                // cout << "inserting " << (*it).value_list[i];
+                rec.push_back((*it).value_list[i]);
+            }
+            it++;
+        }
+    }else if(op == "<="){
+        cout << " we are in <= operator evalute " << endl;
+        mmap_sl::Iterator it = _indicies[field_index].lower_bound(value);
+        mmap_sl::Iterator begin = _indicies[field_index].begin();
+        while((*begin).key <= (*it).key){
+            int size = (*begin).value_list.size();
+            for(int i = 0; i < size; i++){
+                rec.push_back((*begin).value_list[i]);
+            }
+            begin++;
+        }
+    }else if (op == ">="){
+        // cout << " we are in >= operator evalute " << endl;
+
+        mmap_sl::Iterator it = _indicies[field_index].lower_bound(value);
+        mmap_sl::Iterator end = _indicies[field_index].end();
+        while(it.exists()){
+            int size = (*it).value_list.size();
+            for(int i = 0; i < size; i++){
+                rec.push_back((*it).value_list[i]);
+            }
+            it++;
+        }
+    }else if(op == "="){
+        // cout << "this is our field string" << f << endl;
+        // cout << "index of our fiend for our table vector " << field_index << endl;
+        rec = _indicies[field_index][value];
+        //  cout << "table[index] " << table[field_index] <<endl;
+        // for(int i = 0; i < recnos.size(); i++) {
+        //     cout << "" << recnos[i] << " " ;
+        // }
+        // cout << endl;
+    }
+    string select_table_name = table_name + "_select_" + to_string(serial);
+    fstream f;
+    FileRecord r;
+    Table threet(select_table_name,fields);
+    if(rec.size() != 0){
+        open_fileRW(f,(table_name + ".bin").c_str());
+        for(int i = 0; i < rec.size(); i++){
+            r.read(f,rec[i]);
+            vectorstr all_recno_data = r.get_record();
+            
+            // cout << "fields size " << fields.size();
+            vectorstr selected_recno_data;
+            for(int j = 0; j < fields.size(); j++){
+                int index = field_order[fields[j]];
+                // cout << "field order " << index << endl;
+                selected_recno_data += all_recno_data[index];
+                // cout << "the data being copied " << selected_recno_data[j] << endl;
+            }
+            threet.insert_into(selected_recno_data);
+            recnos.push_back(rec[i]);
+        }
+    }
+
+    return threet;
 }
 
 Table Table::select(vectorstr &fields){
@@ -157,62 +255,72 @@ Table Table::select(vectorstr &fields){
 
 Table Table::select(const vectorstr &fields, Queue<Token *> post){    
     // fstream f;
-    Stack<Token*> result_stack;
-    Token* popped;
-    while(!post.empty()){// where rpn should be 
-        popped = post.pop();
-        // cout << "this is what we popped " << *popped << endl;
-        // cout << "popped type" << popped->TypeOf() << endl;
-        switch (popped->TypeOf())
-        {
-        case TOKENSTR:
-            // cout << "pushing into result stack" << endl;
-            result_stack.push(popped);
-            break;
-        case RPAREN:
-
-            break;
-
-        case LPAREN:
-
-            break;
-
-        case RELATIONALOP:{
-            // cout << "we are using an relation op " << endl;
-            TokenStr* key = static_cast<TokenStr*>(result_stack.pop());
-            // cout << "this should be the key!?" << *key << endl;
-            string keyStr = key->getTokenStr();
-            TokenStr* field = static_cast<TokenStr*>(result_stack.pop());
-            // cout << "this should be the field!?" << *field << endl;
-            string fieldStr = field->getTokenStr();
-            // cout << "fieldstr" << fieldStr << endl;
-            Relational* rel = static_cast<Relational*>(popped);
-            ResultSet* rs = rel->evaluate(_indicies,field_order,fieldStr,keyStr);
-            result_stack.push(rs);
-        }break;
-
-        case LOGICALOP:{
-            // cout << "we are using an logical operator" << endl;
-            ResultSet* rhs = static_cast<ResultSet*>(result_stack.pop());
-            // cout << "this should be the key!?" << *key << endl;
-            vectorlong r = rhs->get_result();
-            ResultSet* lhs = static_cast<ResultSet*>(result_stack.pop());
-            // cout << "this should be the field!?" << *field << endl;
-            vectorlong l = lhs->get_result();
-            // cout << "fieldstr" << fieldStr << endl;
-            Logical* rel = static_cast<Logical*>(popped);
-            // cout << "CALL EVAL" << endl;
-            ResultSet* rs = rel->evaluate(_indicies,field_order,l,r);
-            result_stack.push(rs);
-        }break;
-
-        default:
-            break;
-        }
-    }
+    // Stack<Token*> result_stack;
+    // Token* popped;
+    // while(!post.empty()){// where rpn should be 
+    //     cout << "======POP======" << endl;
+    //     popped = post.pop();
+    //     // cout << "this is what we popped " << *popped << endl;
+    //     // cout << "popped type" << popped->TypeOf() << endl;
+    //     switch (popped->TypeOf())
+    //     {
+    //     case TOKENSTR:{
+    //         cout << "pushing into result stack" << endl;
+    //         result_stack.push(popped);
+    //     }break;
+    //     case RELATIONALOP:{
+    //         TokenStr* key;
+    //         TokenStr* field;
+    //         // while(!result_stack.empty()){
+    //             cout << "~~~~~~~~~~RESULT POP RELA x2~~~~~~~~~" << endl;
+    //             // cout << "we are using an relation op " << endl;
+    //             key = static_cast<TokenStr*>(result_stack.pop());
+    //             // cout << "this should be the key!?" << *key << endl;
+    //             field = static_cast<TokenStr*>(result_stack.pop());
+    //         // }
+    //         string keyStr = key->getTokenStr();
+    //         // cout << "this should be the field!?" << *field << endl;
+    //         string fieldStr = field->getTokenStr();
+    //         // cout << "fieldstr" << fieldStr << endl;
+    //         Relational* rel = static_cast<Relational*>(popped);
+    //         ResultSet* rs = rel->evaluate(_indicies,field_order,fieldStr,keyStr);
+    //         cout << "pushing into result stack" << endl;
+    //         result_stack.push(rs);
+    //     }break;
+    //     case LOGICALOP:{
+    //         ResultSet* rhs;
+    //         ResultSet* lhs;
+    //         // while(!result_stack.empty()){
+    //             cout << "~~~~~~~~~~RESULT POP LOGI x2~~~~~~~~~" << endl;
+    //             // cout << "we are using an logical operator" << endl;
+    //             rhs = static_cast<ResultSet*>(result_stack.pop());
+    //             // cout << "this should be the key!?" << *key << endl;
+    //             lhs = static_cast<ResultSet*>(result_stack.pop());
+    //         // }
+    //         vectorlong r = rhs->get_result();
+    //         // cout << "this should be the field!?" << *field << endl;
+    //         vectorlong l = lhs->get_result();
+    //         // cout << "fieldstr" << fieldStr << endl;
+    //         Logical* rel = static_cast<Logical*>(popped);
+    //         // cout << "CALL EVAL" << endl;
+    //         cout << "pushing into result stack" << endl;
+    //         ResultSet* rs = rel->evaluate(_indicies,field_order,l,r);
+    //         result_stack.push(rs);
+    //     }break;
+    //     default:
+    //         break;
+    //     }
+    // }
+    RPN rpn(post);
     fstream f;
-    ResultSet* final = static_cast<ResultSet*>(result_stack.pop());
-    vectorlong selected_recnos = final->get_result();
+    ResultSet final = (rpn(_indicies,field_order));
+    // if(!result_stack.empty()){
+        // cout << "``````````````~~~~~ RESULTSPOP" << endl;
+        // final = static_cast<ResultSet*>(result_stack.pop());
+    // }else{
+        // return select_all();
+    // }
+    vectorlong selected_recnos = final.get_result();
     string select_table_name = table_name + "_select_" + to_string(serial);
     Table s_table(select_table_name,fields);
     FileRecord r;
@@ -227,10 +335,6 @@ Table Table::select(const vectorstr &fields, Queue<Token *> post){
             vectorstr all_recno_data = r.get_record();
             vector<string> last_three;
             
-            for(int d = 0; d < all_recno_data.size(); d++ ){
-                // cout << "temp(whats in data before read)" << temp[d] << endl;
-                // cout << "allrecnodata " << all_recno_data[d] << endl;
-            }
             // cout << "fields size " << fields.size();
             vectorstr selected_recno_data;
             for(int j = 0; j < fields.size(); j++){
@@ -242,6 +346,8 @@ Table Table::select(const vectorstr &fields, Queue<Token *> post){
             s_table.insert_into(selected_recno_data);
             recnos.push_back(selected_recnos[i]);
         }
+    }else{
+        s_table.empty = true;
     }
     serial++;
     return s_table;
@@ -250,36 +356,13 @@ Table Table::select(const vectorstr &fields, Queue<Token *> post){
 Table Table::select(const vectorstr &fields, vectorstr &str){
     Queue<Token*> in;
     for(int i = 0; i < str.size(); i++){
-        if(str[i] == "and"){
+        // cout << "i " << str[i] << endl;
+        if(str[i] == "and" || str[i] == "or"){
             // cout << "created and operator" << endl;
             Logical* l = new Logical(str[i]);
             in.push(l);
-        }else if(str[i] == "or"){
-            // cout << "created or operator" << endl;
-            Logical* l = new Logical(str[i]);
-            in.push(l);
-        }else if(str[i] == "<"){
-            // cout << "created < operator" << endl;
-            Relational* r = new Relational(str[i]);
-            in.push(r);
-        }else if(str[i] == ">"){
-            // cout << "created > operator" << endl;
-            Relational* r = new Relational(str[i]);
-            in.push(r);
-        }else if(str[i] == "<="){
-            // cout << "created <= operator" << endl;
-            Relational* r = new Relational(str[i]);
-            in.push(r);
-        }else if(str[i] == ">="){
-            // cout << "created >= operator" << endl;
-            Relational* r = new Relational(str[i]);
-            in.push(r);
-        }else if(str[i] == "="){
-            // cout << "created = operator" << endl;
-            Relational* r = new Relational(str[i]);
-            in.push(r);
-        }else if(str[i] == "!="){
-            // cout << "created != operator" << endl;
+        }else if(str[i] == "<" || str[i] == ">" || str[i] == "<=" || str[i] == ">=" || str[i] == "="){
+            // cout << "created relational operator" << endl;
             Relational* r = new Relational(str[i]);
             in.push(r);
         }else if(str[i] == "("){

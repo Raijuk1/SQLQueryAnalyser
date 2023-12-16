@@ -19,6 +19,13 @@ public:
     }
     TOKEN_TYPES TypeOf(){return RESULT;}
     vectorlong get_result(){return result;}
+    string get_token(){
+        string s;
+        for(int i = 0; i < result.size(); i++){
+            s += to_string(result[i]);
+        }
+    }
+
 private:
     vectorlong result;
 };

@@ -11,6 +11,7 @@
 #include "../token/leftparen.h"
 #include "../token/rightparen.h"
 #include <iostream>
+#include <cassert>
 using namespace std;
 
 class ShuntingYard{

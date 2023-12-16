@@ -23,6 +23,7 @@ public:
         op.print();
         return outs;
     }
+    string get_token(){return getOp();}
 
 
     private:

@@ -53,7 +53,7 @@ private:
         mark_cell(1,_table,'.',START_PUNC+1);
         mark_cells(START_PUNC+1,_table,DIGITS,2);
         mark_cells(2,_table,DIGITS,2);
-
+        mark_cells(START_OPERATOR,_table,OPERATORS,START_OPERATOR);
         // mark_success(_table,1);
         // mark_fail(_table,2);
         // mark_success(_table,3);

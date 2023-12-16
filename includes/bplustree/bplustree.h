@@ -120,26 +120,20 @@ public:
             // }
         }
         // if(other.is_leaf()){
-        //     if(!last_node){
+        //     if(last_node == nullptr){
+        //         // last_node = this;
+        //         // last_node->next = nullptr;
+        //         this->next = nullptr;
         //         last_node = this;
-        //         last_node->next = nullptr;
         //     }else{
-        //         // this->next = 
+        //         this->next = last_node->next; // ?-?
+        //         last_node->next = this; // :D
         //     }
-            // if(last_node == nullptr){
-            //     // last_node = this;
-            //     // last_node->next = nullptr;
-            //     this->next = nullptr;
-            //     last_node = this;
-            // }else{
-            //     this->next = last_node->next; // ?-?
-            //     last_node->next = this; // :D
-            // }
-            /*
+        //     /*
             
-                [2]->|||
+        //         [2]->|||
             
-            */
+        //     */
         // }
         // else{
         //     // clear_tree();

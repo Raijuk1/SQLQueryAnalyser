@@ -75,7 +75,7 @@ void _print_list_backwards(node<T> *head){
 //return ptr to key or NULL
 template <typename T>
 node<T>* _search_list(node<T>* head, T key){
-    assert(head && "_search_list:: You cannot search an empty list");
+    // assert(head && "_search_list:: You cannot search an empty list");
     node<T>* walker = head;
     while(walker != nullptr){
         if(walker->_item == key){
@@ -91,7 +91,8 @@ template <typename T>
 node<T>* _insert_head(node<T> *&head, T insert_this){
     node<T>* new_node = new node<T>(insert_this,head,nullptr);
     if(head != nullptr){
-        node<T>* new_node = new node<T>(insert_this,head,nullptr);
+        node<T>* new_node = new node<T>(insert_this);
+        new_node->_next = head;
         head->_prev = new_node;
         head = new_node;
     }else{
@@ -114,14 +115,15 @@ node<T>* _insert_after(node<T>*& head, node<T> *after_this, T insert_this){
     if(after_this == nullptr || head == nullptr){
         head = _insert_head(head,insert_this);
         return head;
+    }else{
+        // node<T>* _next_holder = after_this->_next;
+        node<T>* new_node = new node<T>(insert_this,after_this->_next,after_this);
+        // if(_next_holder != nullptr){
+        //     _next_holder->_prev = new_node;
+        // }
+        after_this->_next = new_node;
+        return new_node;
     }
-    node<T>* _next_holder = after_this->_next;
-    node<T>* new_node = new node<T>(insert_this,after_this->_next,after_this);
-    if(_next_holder != nullptr){
-        _next_holder->_prev = new_node;
-    }
-    after_this->_next = new_node;
-    return new_node;
 }
 
 //insert before ptr: insert head if marker null
@@ -150,6 +152,9 @@ node<T>* _previous_node(node<T>* prev_to_this){
 template <typename T>
 T _delete_node(node<T>*& head, node<T>* delete_this){
     assert(head != nullptr && "you can't delete nothing");
+    if(!head)
+        return NULL;
+        
     T item = delete_this->_item;
     node<T>* next_holder = delete_this->_next;             // holds the next of delete_tihs
     node<T>* prev_holder = delete_this->_prev; 
@@ -189,6 +194,7 @@ node<T>* _copy_list(node<T>* head){
 //     use this function in your queue big three 
 template <typename T>
 node<T> *_copy_list(node<T> *&dest, node<T> *src){
+    dest = nullptr;
     dest = _copy_list(src);
     node<T>* walker = dest;
     if(dest){

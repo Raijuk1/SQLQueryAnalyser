@@ -11,13 +11,15 @@ class SQL
 
         Table command(string s);
         vectorlong select_recnos();
+
     private:
         //table
-        // Table t;
+        Table _table;
         //parser
-        Parser p;
+        Parser _parser;
         //table names vector
         vectorstr tn;
+        mmap_ss _command;
 };
 
 #endif /* SQL_H */

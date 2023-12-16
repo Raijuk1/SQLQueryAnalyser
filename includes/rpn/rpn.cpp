@@ -118,3 +118,165 @@ const ResultSet RPN::operator()(double variable){
     // return final;
     return ResultSet();
 }
+
+const ResultSet RPN::operator()(vector<mmap_sl>& v, map_sl& fields)
+{
+    bool debug = true;
+    Stack<Token*> result_stack;
+    vector<Token*> deletethis;
+    if(debug){
+    if(_q.empty())
+        cout << "EMPTY Q!?!?!? " << endl;
+    else
+        cout << "TOP OF QUEUE = " << _q.front()->get_token() << endl;
+    }
+    while (!_q.empty()) {
+        /*
+            so theres going to be at least three things 
+            its always going to be in this format
+            [field] [value] [op]
+            last vo =
+        */
+
+        //we want to check if it's not a logical operator
+        cout << "front of queue type " << _q.front()->TypeOf() << endl; 
+        cout << "size of q " << _q.size() << endl;
+        if (_q.front()->TypeOf() != LOGICALOP) {
+            //then we KNOW we're at the situation where it's [field] [value] [op]
+            Token* field;
+            Token* value; 
+            Relational* op;
+            if(_q.size() >= 3){
+                field = _q.pop();
+                value = _q.pop();
+                op = static_cast<Relational*>(_q.pop());
+            }
+            if(debug){
+            cout << "field = " << field->get_token() << endl;
+            cout << "value = " << value->get_token() << endl;
+            cout << "op = " << op->get_token() << endl;
+            cout << "q new size " << _q.size() << endl;
+            }
+            // if (op->get_token() == "<") {
+                //this will push in a vector of long of all the recno's that are less than the value
+                //first < james
+            ResultSet* eval = op->evaluate(v,fields,field->get_token(),value->get_token());
+            deletethis.push_back(eval);
+            // cout << eval->get_result() << endl;
+            result_stack.push(eval);
+            // } else if (op->get_token() == "<=") {
+            //     //this will push in a vector of long of all the recno's that are less than/equal to the value
+            //     //last <= vo
+            //     results.push();
+            // } else if (op->get_token() == ">") {
+            //     //this will push in a vector of long of all the recno's that are greater than the value
+            //     //salary > 1000000
+            // } else if (op->get_token() == ">=") {
+            //     //this will push in a vector of long of all the recno's that are greater than/equal to the value
+            //     //salary >= 1000000
+            // } else if (op->get_token() == "=") {
+            //     //this will push in values that had the specific value 
+            //     //last = vo
+            // }
+        } else { //this will mean that this is logical operators like and/or
+            cout << "we are in logical eval " << endl;
+            cout << "q new size " << _q.size() << endl;
+            Logical* logic_op = static_cast<Logical*>(_q.pop());
+            // cout << "TOP OF STACK" << (results.top())->get_token();
+            if(debug){
+            if(result_stack.empty())
+                cout << "RESULTS STACK IS EMPTY" << endl;
+            else
+                cout << "RESULTS HAS ITEMS" << endl;
+            }
+
+            ResultSet* first = static_cast<ResultSet*>(result_stack.pop());
+            // cout << "TOP OF STACK" << (results.top())->get_token();
+            if(debug){
+                if(result_stack.empty())
+                    cout << "RESULTS STACK IS EMPTY" << endl;
+                else
+                    cout << "RESULTS HAS ITEMS" << endl;
+            }
+            ResultSet* second = static_cast<ResultSet*>(result_stack.pop());
+            cout << "SIZE AFTER LOGICAL POP " << _q.size() << endl;
+            ResultSet* eval = static_cast<ResultSet*>(logic_op->evaluate(v,fields,first->get_result(),second->get_result()));
+            deletethis.push_back(eval);
+            result_stack.push(eval);
+        //     if (uppercase(logic_op) == "AND") {
+        //         vector<long> first = results.pop();
+        //         vector<long> second = results.pop();
+        //         results.push(vector_instersection(first, second));
+        //     } else if (uppercase(logic_op) == "OR") {
+        //         vector<long> first = results.pop();
+        //         vector<long> second = results.pop();
+        //         results.push(vector_union(first, second));
+        //     }
+        }
+    }
+    //     Token* popped;
+    // while(!_q.empty()){// where rpn should be 
+    //     cout << "======POP======" << endl;
+    //     popped = _q.pop();
+    //     // cout << "this is what we popped " << *popped << endl;
+    //     // cout << "popped type" << popped->TypeOf() << endl;
+    //     switch (popped->TypeOf())
+    //     {
+    //     case TOKENSTR:{
+    //         cout << "pushing into result stack" << endl;
+    //         result_stack.push(popped);
+    //     }break;
+    //     case RELATIONALOP:{
+    //         TokenStr* key;
+    //         TokenStr* field;
+    //         // while(!result_stack.empty()){
+    //             cout << "~~~~~~~~~~RESULT POP RELA x2~~~~~~~~~" << endl;
+    //             // cout << "we are using an relation op " << endl;
+    //             key = static_cast<TokenStr*>(result_stack.pop());
+    //             // cout << "this should be the key!?" << *key << endl;
+    //             field = static_cast<TokenStr*>(result_stack.pop());
+    //         // }
+    //         string keyStr = key->getTokenStr();
+    //         // cout << "this should be the field!?" << *field << endl;
+    //         string fieldStr = field->getTokenStr();
+    //         // cout << "fieldstr" << fieldStr << endl;
+    //         Relational* rel = static_cast<Relational*>(popped);
+    //         ResultSet* rs = rel->evaluate(v,fields,fieldStr,keyStr);
+    //         cout << "pushing into result stack" << endl;
+    //         result_stack.push(rs);
+    //     }break;
+    //     case LOGICALOP:{
+    //         ResultSet* rhs;
+    //         ResultSet* lhs;
+    //         // while(!result_stack.empty()){
+    //             cout << "~~~~~~~~~~RESULT POP LOGI x2~~~~~~~~~" << endl;
+    //             // cout << "we are using an logical operator" << endl;
+    //             rhs = static_cast<ResultSet*>(result_stack.pop());
+    //             // cout << "this should be the key!?" << *key << endl;
+    //             lhs = static_cast<ResultSet*>(result_stack.pop());
+    //         // }
+    //         vectorlong r = rhs->get_result();
+    //         // cout << "this should be the field!?" << *field << endl;
+    //         vectorlong l = lhs->get_result();
+    //         // cout << "fieldstr" << fieldStr << endl;
+    //         Logical* rel = static_cast<Logical*>(popped);
+    //         // cout << "CALL EVAL" << endl;
+    //         cout << "pushing into result stack" << endl;
+    //         ResultSet* rs = rel->evaluate(v,fields,l,r);
+    //         result_stack.push(rs);
+    //     }break;
+    //     default:
+    //         break;
+    //     }
+    // }
+    
+   
+    ResultSet* rs = static_cast<ResultSet*>(result_stack.pop());
+    cout << "rs = " << rs->get_result() << endl;
+
+    //  for(int i = 0; i < deletethis.size(); i++) {
+    //     cout << "we are deleting this " << deletethis[i] << endl;
+    //     delete deletethis[i];
+    // }
+    return *rs; //this will be the only evaluated condition with everything included with logical operators
+}

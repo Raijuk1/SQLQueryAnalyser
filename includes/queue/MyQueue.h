@@ -51,7 +51,12 @@ public:
 
     Queue():_rear(nullptr),_front(nullptr),_size(0){}
 
-    Queue(const Queue<T>& copyMe):_rear(_copy_list(_front,copyMe._front)),_size(copyMe._size){}
+    Queue(const Queue<T>& copyMe){
+        _front = nullptr;
+        _rear = nullptr;
+        _rear = _copy_list(_front,copyMe._front);
+        _size = copyMe._size;
+    }
     ~Queue(){_clear_list(_front);}
     Queue& operator=(const Queue<T>& RHS){
         if(this == &RHS){
@@ -72,18 +77,14 @@ public:
     T back(){return _rear->_item;}
 
     void push(T item){
-        if(_front == nullptr){
-            _rear = _insert_head(_front,item);
-        }else
-            _rear = _insert_after(_front,_rear,item);
-
+        _rear = _insert_after(_front,_rear,item);
         _size++;
     }
     T pop(){
-        T item;
-        item = _delete_node(_front,_front);
+        assert(_front != nullptr && "ASSERT IN QUEUE POP CANNOT POP @ NULL");
+        // T item = _delete_node(_front,_front);
         _size--;
-        return item;
+        return _delete_node(_front,_front);
     }
 
     Iterator begin() const{
@@ -101,14 +102,20 @@ public:
     }
     int size() const { return _size; }
     template<typename TT>
-    friend ostream& operator << (ostream& outs, const Queue<TT>& printMe){
-        _print_list(printMe._front);
-        return outs;
-    }
+    friend ostream& operator<<(ostream& outs, const Queue<TT>& printMe);
 private:
     node<T>* _front;
     node<T>* _rear;
     int _size;
 };
+
+
+template <typename TT>
+inline ostream &operator<<(ostream &outs, const Queue<TT> &printMe)
+{
+    // TODO: insert return statement here
+    _print_list(printMe._front);
+    return outs;
+}
 
 #endif /* MYQUEUE_H */

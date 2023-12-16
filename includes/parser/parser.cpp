@@ -16,7 +16,8 @@ Parser::Parser(string str):Parser(){
 
 void Parser::set_string(const char*& cstr){
     strcpy(_buffer, cstr);
-
+    if(!_in_q.empty())
+        _in_q.clear();
 
     STokenizer stk(_buffer);
     TokenT t;
@@ -29,14 +30,18 @@ void Parser::set_string(const char*& cstr){
         // if it is string, then erase the "" at begin and end.
         if(t.type_string()=="ALPHA"){
             hold = t.token_str();
+            // cout << "token = " << hold << endl;
             _in_q.push_back(hold);
         }
-        else if(t.type_string()!="SPACE" && t.type_string()!="PUNC")
-        {
-            _in_q.push_back(t.token_str());
-        }
+        // else if(t.type_string()!="SPACE" && t.type_string()!="PUNC")
+        // {
+        //     hold = t.token_str();
+        //     cout << "NOT AN ALPHA TOKEN = " << hold << endl;
+        //     _in_q.push_back(hold);
+        // }
     }
 
+    
     // make adjacency table.
     make_table();
 
@@ -47,7 +52,45 @@ void Parser::set_string(const char*& cstr){
     flag = get_parser_tree();
 }
 void Parser::set_string(const string& str){
-   set_string(str.c_str());
+   strcpy(_buffer, str.c_str());
+    if(!_in_q.empty())
+        _in_q.clear();
+
+    STokenizer stk(_buffer);
+    TokenT t;
+    string hold;
+
+    // tokenize input buffer into input queue.
+    while(stk.more()){
+        TokenT t;
+        stk >> t;
+        string hold;
+        // if it is string, then erase the "" at begin and end.
+        if(t.type_string()=="ALPHA"){
+            hold = t.token_str();
+            // cout << "token = " << hold << endl;
+            _in_q.push_back(hold);
+        }else if(t.type_string() == "OPERATOR" || t.token_str() == "*" || t.token_str() == ")" || t.token_str() == "("){
+            hold = t.token_str();
+            cout << "OPERATOR OR STAR " << endl;
+            _in_q.push_back(hold);
+        }
+        // else if(t.type_string()!="SPACE" && t.type_string()!="PUNC")
+        // {
+        //     hold = t.token_str();
+        //     cout << "NOT AN ALPHA TOKEN" << hold << endl;
+        //     _in_q.push_back(hold);
+        // }
+    }
+
+    // make adjacency table.
+    make_table();
+
+    // build keyword list.
+    build_keyword_list();
+
+    // calls get_parser_tree and reset fail flag.
+    flag = get_parser_tree();
 }
 
 void Parser::make_table(){
@@ -119,7 +162,10 @@ bool Parser::success(){
     return flag;
 }
 bool Parser::get_parser_tree(){
-     
+    bool debug = false;
+     if(!_parse.empty()){
+        _parse.clear();
+     }
     int state = 0;
     int column;
     string yes = "yes";
@@ -127,79 +173,115 @@ bool Parser::get_parser_tree(){
     for(int i=0; i<_in_q.size(); i++)
     {
         column = get_column(_in_q[i]);
+        if(debug){
+        cout << "state = " << state << endl;
+        cout << "column = " << column << endl;
+        cout << "value that got column = " << _in_q[i] << endl;
+        }
         if(_table[state][column] != -1)
         {
             switch(state){
-                case 0:
-                {
+                case 0://
+                {   
+                    if (debug)
+                    cout << "we are adding a command " << endl;
+                    
                     _parse["command"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 case 1:
                 {
+                    if (debug)
+                    cout << "checking if column is from table or into "<< endl;
                     if(column==FROM || column==TABLE || column==INTO)
                     {
+                        if (debug)
+                        cout << "it is one of them so we areren't inserting into fields" << endl;
                         state=_table[state][column];
                         break;
                     }
+                    if (debug)
+                    cout << "adding to fields " << endl;
                     _parse["fields"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 case 2:
                 {
+                    if (debug)
+                    cout << "adding to cols " << endl;
                     _parse["cols"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 case 3:
                 {
+                    if (debug)
+                    cout << "adding table name " << endl;
                     _parse["table_name"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 case 4:
                 {
+                    if (debug)
+                    cout << "if where then add yes, fields, cols and values and condition are getting ignored " << endl;
                     if(column==WHERE)
                     {
+                        if (debug)
+                        cout << "We are the WHERE case" << endl;
                         _parse["where"]+=yes;
                         state=_table[state][column];
                         break;
                     }
                     else if(column==FIELDS)
                     {
+                        if (debug)
+                        cout << "case 4, field case " << endl;
                         _parse["cols"];
+                        if (debug)
+                        cout << "parse[cols]" << _parse["cols"] << endl;
                         state=_table[state][column];
                         break;
                     }
                     else if(column==VALUES)
                     {
+                        if (debug)
+                        cout << "case 4, values case" << endl;
                         _parse["values"];
                         state=_table[state][column];
                         break;
                     }
                     else if(column==SYM)
                     {
+                        if (debug)
+                        cout << "sym case for case 4 " << endl;
                         _parse["condition"];
                         state=_table[state][column];
                         break;
                     }
                 }
                 case 5:
-                {
+                {   
+                    if (debug)
+                    cout << "we are adding to conditions " << endl;
                     _parse["condition"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 case 6:
                 {
+                    if (debug)
+                    cout << "we adding to values " << endl;
                     _parse["values"]+=_in_q[i];
                     state=_table[state][column];
                     break;
                 }
                 default:
                 {
+                    if (debug)
+                    cout << "getting new state, (none of the cases were caught with this one)" << endl;
                     state=_table[state][column];
                     break;
                 }  

@@ -3,7 +3,7 @@
 
 #include <iostream>
 using namespace std;
-#include "../tokenizer/constants.h"
+#include "constants.h"
 #include "../table/typedefs.h"
 
 class Token
@@ -14,7 +14,7 @@ public:
     friend ostream& operator<<(ostream& outs, const Token& token){return outs;}
     virtual void print(ostream& outs=cout) const{}
     virtual TOKEN_TYPES TypeOf();
-    string get_token(){return _tok_str;}
+    virtual string get_token(){return _tok_str;}
     //virtual void info();//no clue if this is even needed or what this does
 
 
