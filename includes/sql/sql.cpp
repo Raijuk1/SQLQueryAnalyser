@@ -24,29 +24,48 @@ vectorlong SQL::select_recnos(){
 Table SQL::run_command(const string& s)
 {
     Table t;
-   curCommand = _command["command"][0];
+//    curCommand = _command["command"][0];
+//     cout << "command =" << curCommand << endl;
+//    _tableName = _command["table_name"][0];
+//     cout << "tablename =" << _tableName << endl;
+//     // _where = _command["where"][0];
+//     // _condition = _command["condition"];
+//    if(curCommand == "make" || curCommand == "create" ){
+//     _fields = _command["cols"];
+//     cout << "the fields = " << _fields << endl;
+//         t = Table(_tableName,_fields);
+//    }else if (curCommand == "insert"){
+//         t = Table(_tableName);
+//         _values = _command["values"];
+//         cout << "values are " << _values << endl;
+//         t.insert_into(_values);
+//    }else if (curCommand == "select"){
+//         t = Table(_tableName);
+//         if(_where == "yes"){
+//             _condition = _command["condition"];
+//             _fields = _command["fields"];
+//             cout << "condition = " << _condition << endl;
+//             cout << "fields = " << _fields << endl;
+//             t.select(_fields,_condition);
+//         }else{
+//             t.select(_fields);
+//         }
+//    }
     cout << "command =" << curCommand << endl;
    _tableName = _command["table_name"][0];
     cout << "tablename =" << _tableName << endl;
+   _fields = _command["cols"];
+   cout << "the fields = " << _fields << endl;
     // _where = _command["where"][0];
     // _condition = _command["condition"];
    if(curCommand == "make" || curCommand == "create" ){
-    _fields = _command["cols"];
-    cout << "the fields = " << _fields << endl;
         t = Table(_tableName,_fields);
    }else if (curCommand == "insert"){
-        _fields = _command["cols"];
-        t = Table(_tableName,_fields);
-        _values = _command["values"];
-        cout << "values are " << _values << endl;
-        t.insert_into(_values);
+        t = Table(_tableName);
+        t.insert_into(_command["values"]);
    }else if (curCommand == "select"){
         t = Table(_tableName);
         if(_where == "yes"){
-            _condition = _command["condition"];
-            _fields = _command["fields"];
-            cout << "condition = " << _condition << endl;
-            cout << "fields = " << _fields << endl;
             t.select(_fields,_condition);
         }else{
             t.select(_fields);
