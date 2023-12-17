@@ -36,8 +36,8 @@ string TokenT::type_string() const{
         return "PUNC";
 
         break;
-    case 6:
-        return "STAR";
+    // case 6:
+    //     return "STAR";
     default:
         return "UNKNOWN";
         break;

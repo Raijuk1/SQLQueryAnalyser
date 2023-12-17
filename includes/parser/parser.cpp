@@ -70,17 +70,18 @@ void Parser::set_string(const string& str){
             hold = t.token_str();
             // cout << "token = " << hold << endl;
             _in_q.push_back(hold);
-        }else if(t.type_string() == "OPERATOR" || t.token_str() == "*" || t.token_str() == ")" || t.token_str() == "("){
+        }else if(t.type_string() == "OPERATOR" || t.token_str() == "*" || t.token_str() == ")" || t.token_str() == "(" || t.type_string() == "NUMBER"){
             hold = t.token_str();
             // cout << "OPERATOR OR STAR " << endl;
             _in_q.push_back(hold);
         }
-        // else if(t.type_string()!="SPACE" && t.type_string()!="PUNC")
-        // {
-        //     hold = t.token_str();
-        //     cout << "NOT AN ALPHA TOKEN" << hold << endl;
-        //     _in_q.push_back(hold);
-        // }
+        else if(t.type_string()!="SPACE" && t.type_string()!="PUNC" && t.type_string()!="UNKNOWN")
+        {
+            hold = t.token_str();
+            cout << "hold token type = " << t.token_str() << endl;
+            cout << "NOT AN ALPHA TOKEN" << hold << endl;
+            _in_q.push_back(hold);
+        }
     }
 
     // make adjacency table.
