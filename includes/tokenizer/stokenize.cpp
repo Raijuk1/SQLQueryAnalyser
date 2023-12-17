@@ -43,7 +43,7 @@ STokenizer& operator >> (STokenizer& s, TokenT& t){
             t = TokenT(tok,TOKEN_ALPHA);
         }else if(state >= START_PUNC && state < START_OPERATOR){
             t = TokenT(tok,TOKEN_PUNC);
-        }else if(state >= START_OPERATOR && state < 21){
+        }else if(state >= START_OPERATOR && state < 22){
             t = TokenT(tok,TOKEN_OPERATOR);
         }
     }else{

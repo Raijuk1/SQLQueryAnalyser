@@ -28,7 +28,7 @@ Table SQL::run_command(const string& s)
     cout << "command =" << curCommand << endl;
    _tableName = _command["table_name"][0];
     cout << "tablename =" << _tableName << endl;
-   _fields = _command["fields"];
+   _fields = _command["cols"];
    cout << "the fields = " << _fields << endl;
     // _where = _command["where"][0];
     // _condition = _command["condition"];

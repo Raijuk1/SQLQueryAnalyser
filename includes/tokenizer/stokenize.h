@@ -40,7 +40,7 @@ private:
         mark_fail(_table,3);
         mark_fail(_table,START_PUNC+1);
         mark_fail(_table,START_ALPHA+1);
-        mark_fail(_table,START_OPERATOR+1);
+        mark_fail(_table,START_OPERATOR+2);
         // mark_success(_)
         mark_cells(0,_table,ALFA,START_ALPHA);
         mark_cells(START_ALPHA,_table,ALFA,START_ALPHA);
