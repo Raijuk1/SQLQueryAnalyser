@@ -3,7 +3,7 @@
 
 #include <iostream>
 using namespace std;
-#include "constants.h"
+#include "constantsT.h"
 #include "../table/typedefs.h"
 
 class Token

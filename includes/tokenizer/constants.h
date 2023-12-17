@@ -26,14 +26,25 @@ const int TOKEN_PUNC = 5;
 const int TOKEN_UNKNOWN = -1;
 const int TOKEN_END = -2;
 
-enum TOKEN_TYPES {
-                  TOKENSTR = 1,
-                  LPAREN = 2,
-                  RPAREN = 3,
-                  OPERATOR = 4,
-                  RESULT = 5,
-                  LOGICALOP = 6,
-                  RELATIONALOP = 7,
-                  STRING = 8,
-                };
+// enum TOKEN_TYPES {
+//                   TOKENSTR = 1,
+//                   LPAREN = 2,
+//                   RPAREN = 3,
+//                   OPERATOR = 4,
+//                   RESULT = 5,
+//                   LOGICALOP = 6,
+//                   RELATIONALOP = 7,
+//                   STRING = 8,
+//                 };
+
+// enum TOKEN_TYPES {
+//                   TOKENSTR = 1,
+//                   LPAREN = 2,
+//                   RPAREN = 3,
+//                   OPERATOR = 4,
+//                   RESULT = 5,
+//                   LOGICALOP = 6,
+//                   RELATIONALOP = 7,
+//                   STRING = 8,
+//                 };
 #endif /* CONSTANTS_H */

@@ -6,6 +6,7 @@
 #include <set>
 #include <vector>
 #include "bplustree.h"
+// #include "../parser/parser.h"
 using namespace std;
 
 
@@ -197,7 +198,15 @@ public:
         return outs;
     }
     
-
+    void print_lookup(){ 
+        // cout << "we are in print look up " << endl;
+        MMap<K,V>::Iterator it = mmap.begin();
+        // cout << "it before loop " << *it << endl; 
+        while(it.exists()){
+            cout << *it << endl;
+            it++;
+        }
+    }
 private:
     BPlusTree<MPair<K, V> > mmap;
 };

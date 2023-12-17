@@ -16,12 +16,13 @@ Queue<Token*> ShuntingYard::postfix(Queue<Token*> infix){
     Stack<Token*> op_stack;
     Queue<Token*> post;
     
+
     while(!infix.empty()){
         // assert(op_stack._top != nullptr && op_stack.pop() && "CANNOT POP AN EMPTY STACK IN SHY");
         // assert(infix.front != nullptr && "ASSERT IN SHY POP CANNOT POP @ NULL");
         Token* popped = infix.pop();
-        // cout << "what we popped " << *popped << endl; 
-        // cout << "popped type" << popped->TypeOf() << endl;
+        cout << "what we popped " << popped->get_token() << endl; 
+        cout << "popped type" << popped->TypeOf() << endl;
         switch (popped->TypeOf())
         {
         case TOKENSTR:{
@@ -197,7 +198,11 @@ Queue<Token*> ShuntingYard::postfix(Queue<Token*> infix){
             
             */
         }break;
+        default:
+        assert(false);
+        break;
         }
+       
 
     }
     while(!op_stack.empty()){

@@ -72,7 +72,7 @@ void Parser::set_string(const string& str){
             _in_q.push_back(hold);
         }else if(t.type_string() == "OPERATOR" || t.token_str() == "*" || t.token_str() == ")" || t.token_str() == "("){
             hold = t.token_str();
-            cout << "OPERATOR OR STAR " << endl;
+            // cout << "OPERATOR OR STAR " << endl;
             _in_q.push_back(hold);
         }
         // else if(t.type_string()!="SPACE" && t.type_string()!="PUNC")

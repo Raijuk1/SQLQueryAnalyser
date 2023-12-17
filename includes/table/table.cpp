@@ -356,23 +356,23 @@ Table Table::select(const vectorstr &fields, Queue<Token *> post){
 Table Table::select(const vectorstr &fields, vectorstr &str){
     Queue<Token*> in;
     for(int i = 0; i < str.size(); i++){
-        // cout << "i " << str[i] << endl;
+        cout << "i " << str[i] << endl;
         if(str[i] == "and" || str[i] == "or"){
-            // cout << "created and operator" << endl;
+            cout << "created and operator" << endl;
             Logical* l = new Logical(str[i]);
             in.push(l);
         }else if(str[i] == "<" || str[i] == ">" || str[i] == "<=" || str[i] == ">=" || str[i] == "="){
-            // cout << "created relational operator" << endl;
+            cout << "created relational operator" << endl;
             Relational* r = new Relational(str[i]);
             in.push(r);
         }else if(str[i] == "("){
-            // cout << "created ( operator" << endl;
+            cout << "created ( operator" << endl;
             in.push(new LeftParen());
         }else if(str[i] == ")"){
-            // cout << "created ) operator" << endl;
+            cout << "created ) operator" << endl;
             in.push(new RightParen());
         }else{
-            // cout << "created a tokenstr obj" << endl;
+            cout << "created a tokenstr obj" << endl;
             in.push(new TokenStr(str[i]));
         }
     }

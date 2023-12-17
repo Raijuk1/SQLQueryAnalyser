@@ -6,13 +6,13 @@
 using namespace std;
 
 #include "universal.h"
-#include "constants.h"
+#include "constantsT.h"
 
 class TokenStr : public Token{
 public:
     TokenStr();
     TokenStr(string token);
-    TOKEN_TYPES type_of(){return TOKENSTR;}
+    TOKEN_TYPES TypeOf(){return _types;}
     void print(ostream& outs=cout) const;
     string get_token(){return tok;}
     friend ostream& operator<<(ostream& outs, const TokenStr& tk_string){

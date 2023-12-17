@@ -1,7 +1,7 @@
 #ifndef RESULTSET_H
 #define RESULTSET_H
 #include "universal.h"
-#include "constants.h"
+#include "constantsT.h"
 class ResultSet : public Token{
 public:
     ResultSet(){}
@@ -24,6 +24,7 @@ public:
         for(int i = 0; i < result.size(); i++){
             s += to_string(result[i]);
         }
+        return s;
     }
 
 private:

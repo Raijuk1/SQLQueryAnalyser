@@ -1,7 +1,7 @@
 #ifndef RPN_H
 #define RPN_H
 #include "../token/universal.h"
-#include "../token/constants.h"
+#include "../token/constantsT.h"
 #include "../token/logical.h"
 #include "../token/relational.h"
 #include "../token/tokenstr.h"
